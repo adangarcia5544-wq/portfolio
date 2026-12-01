@@ -7,17 +7,17 @@
 <title>ADN | Editor de Video</title>
 <link rel="icon" type="image/jpeg" href="images/marca/avatar.jpg">
 
-<!-- ✏️ Vista previa al compartir el enlace: cambia tudominio.com por tu dominio y la imagen images/marca/og-image.jpg (1200x630) -->
+<!-- ✏️ Vista previa al compartir el enlace: cambia adneditor.com por tu dominio y la imagen images/marca/og-image.jpg (1200x630) -->
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://tudominio.com/">
+<meta property="og:url" content="https://adneditor.com/">
 <meta property="og:title" content="ADN | Editor de Video">
 <meta property="og:description" content="ADN — Editor de video. Transformando ideas en experiencias visuales.">
-<meta property="og:image" content="https://tudominio.com/images/marca/og-image.jpg">
+<meta property="og:image" content="https://adneditor.com/images/marca/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:url" content="https://tudominio.com/">
+<meta name="twitter:url" content="https://adneditor.com/">
 <meta name="twitter:title" content="ADN | Editor de Video">
 <meta name="twitter:description" content="ADN — Editor de video. Transformando ideas en experiencias visuales.">
-<meta name="twitter:image" content="https://tudominio.com/images/marca/og-image.jpg">
+<meta name="twitter:image" content="https://adneditor.com/images/marca/og-image.jpg">
 
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -273,7 +273,7 @@
 <section id="reel" class="relative overflow-hidden min-h-screen flex flex-col">
   <div id="hero-bg-wrap" class="absolute inset-0 overflow-hidden">
     <!-- ✏️ Vídeo de fondo: reemplaza video/hero-bg.mp4 (y su miniatura images/hero-video-poster.jpg) por el tuyo -->
-    <video autoplay muted loop playsinline poster="images/hero-video-poster.jpg" class="w-full h-full object-cover scale-110" style="filter:blur(4px) brightness(.5);">
+    <video id="hero-bg-video" autoplay muted loop playsinline preload="auto" poster="images/hero-video-poster.jpg" class="w-full h-full object-cover scale-110" style="filter:blur(4px) brightness(.5);">
       <source src="video/hero-bg.mp4" type="video/mp4">
     </video>
     <div class="absolute inset-0" style="background:rgba(76,29,149,.35)"></div>
@@ -322,6 +322,19 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', function () {
+    // Vídeo de fondo: asegura que se reproduzca en bucle aunque el navegador bloquee el autoplay
+    const heroVideo = document.getElementById('hero-bg-video');
+    if (heroVideo) {
+      heroVideo.muted = true;
+      const playHero = () => { const p = heroVideo.play(); if (p && p.catch) p.catch(() => {}); };
+      playHero();
+      heroVideo.addEventListener('canplay', playHero, { once: true });
+      heroVideo.addEventListener('ended', () => { heroVideo.currentTime = 0; playHero(); });
+      ['click', 'touchstart', 'scroll'].forEach(ev =>
+        window.addEventListener(ev, () => { if (heroVideo.paused) playHero(); }, { once: true, passive: true }));
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && heroVideo.paused) playHero(); });
+    }
+
     const heroBg = document.getElementById('hero-bg-wrap');
     const heroContent = document.getElementById('hero-content');
     const clientes = document.getElementById('clientes');
